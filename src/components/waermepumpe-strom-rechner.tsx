@@ -75,7 +75,15 @@ export function WaermepumpeStromRechner() {
       source: "waermepumpe-strom-rechner",
       summary: parts.join(" · "),
       estimate: `${formatKwh(calc.gesamt)} · ${formatEuro(calc.kostenJahr)}/Jahr`,
-      details: { flaeche, zustand, typ, heizflaeche, personen, warmwasser, preis },
+      details: {
+        flaeche,
+        zustand,
+        typ,
+        heizflaeche,
+        warmwasser,
+        personen: warmwasser ? Number(personen) : null,
+        preis,
+      },
     };
   }, [flaeche, zustand, typ, heizflaeche, personen, warmwasser, preis, calc.gesamt, calc.kostenJahr]);
 
@@ -148,7 +156,7 @@ export function WaermepumpeStromRechner() {
           max={PREIS_MAX}
           step={1}
           unit="ct/kWh"
-          hint="Wärmepumpentarif oft 10–30 % günstiger"
+          hint="in Cent, z. B. 30 · Wärmepumpentarif oft 10–30 % günstiger"
         />
       </div>
 
