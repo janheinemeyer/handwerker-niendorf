@@ -125,15 +125,22 @@ function RequestDialog({
   );
 }
 
-export function RequestProvider({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const [prefill, setPrefill] = useState<RequestPrefill>({});
-
-  // Remember the previous page of our site for the lead's origin (in memory).
+/**
+ * Remembers the previous page of our site for a lead's origin (in memory).
+ * Its own component so route changes don't re-render the provider and every
+ * useRequest() consumer.
+ */
+function PageHistoryRecorder() {
   const pathname = usePathname();
   useEffect(() => {
     recordPagePath(pathname);
   }, [pathname]);
+  return null;
+}
+
+export function RequestProvider({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [prefill, setPrefill] = useState<RequestPrefill>({});
 
   const openRequest = useCallback((p: RequestPrefill) => {
     setPrefill(p);
@@ -143,6 +150,7 @@ export function RequestProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{ openRequest, close }}>
+      <PageHistoryRecorder />
       {children}
       <RequestDialog open={open} prefill={prefill} onClose={close} />
     </Ctx.Provider>

@@ -691,7 +691,8 @@ These are planning Richtwerte, not measurements, and the result panel says so, i
 **Why:** `source` names the entry point (tool, CtaBand `…-page`, `homepage-kontakt`). For `homepage-kontakt` it hid where the visitor came from: a Ratgeber reader who clicks "Kontakt" in the header lands on the homepage form, and the Ratgeber page was lost.
 
 **How:**
-- `src/lib/page-history.ts` keeps the previous path **in memory only**: a module variable fed by `RequestProvider` via `usePathname`.
+- `src/lib/page-history.ts` keeps the previous path **in memory only**: a module variable fed by a tiny `PageHistoryRecorder` inside `RequestProvider` via `usePathname`. It is a separate component, so route changes don't re-render every `useRequest()` consumer.
+- The form **renders** both values as hidden inputs: `page` from `usePathname()` (already in the server HTML, so it is present even before hydration) and `referrer_page` via `useSyncExternalStore`. The first draft set them through refs in an effect. React 19 resets uncontrolled inputs after every action, so a retry after a validation error lost the origin. Code review caught this.
 - `document.referrer` can't be used for this. It doesn't update on Next.js client-side navigation, and the header uses `next/link`.
 - After a full page load the code falls back to a same-origin `document.referrer`. External referrers are never stored.
 - No cookies or sessionStorage are used, so nothing touches the visitor's device storage (TDDDG).

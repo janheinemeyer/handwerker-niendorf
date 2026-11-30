@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useActionState, useId, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "@/app/actions";
 import { previousPagePath } from "@/lib/page-history";
 import type { RequestPrefill } from "./types";
 
 const initial: ContactState = { ok: false, message: "" };
+
+// The page history only changes on navigation, which remounts or re-renders
+// the form anyway – nothing to subscribe to.
+const noSubscribe = () => () => {};
 
 const serviceOptions = [
   "Carport",
@@ -70,15 +74,16 @@ export function RequestForm({
   // field and escape the focus trap).
   const uid = useId();
 
-  // Origin of the lead on our own site: the page the form is on and the page
-  // before it. Filled in after mount (paths only, nothing stored on the device).
+  // Origin of the lead on our own site: the page the form is on (known on the
+  // server too) and the page before it (client only). Rendered as values, so a
+  // form reset after a failed submit can't wipe them. Paths only, nothing is
+  // stored on the device.
   const pathname = usePathname();
-  const pageRef = useRef<HTMLInputElement>(null);
-  const referrerRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (pageRef.current) pageRef.current.value = pathname;
-    if (referrerRef.current) referrerRef.current.value = previousPagePath(pathname) ?? "";
-  }, [pathname]);
+  const referrerPage = useSyncExternalStore(
+    noSubscribe,
+    () => previousPagePath(pathname) ?? "",
+    () => "",
+  );
 
   if (state.ok) {
     return (
@@ -120,8 +125,8 @@ export function RequestForm({
         </label>
       </div>
 
-      <input ref={pageRef} type="hidden" name="page" defaultValue="" />
-      <input ref={referrerRef} type="hidden" name="referrer_page" defaultValue="" />
+      <input type="hidden" name="page" value={pathname} />
+      <input type="hidden" name="referrer_page" value={referrerPage} />
 
       {/* Context carried from the CTA / calculator */}
       {prefill.service && (
