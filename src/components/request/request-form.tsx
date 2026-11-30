@@ -115,6 +115,10 @@ export function RequestForm({
       }`
     : undefined;
 
+  // Typed values come back on a validation error, so the reset that React 19
+  // performs after every action restores them instead of clearing the form.
+  const v = state.values ?? {};
+
   return (
     <form action={formAction} className="space-y-5" noValidate>
       {/* Honeypot — visually hidden, ignored by humans */}
@@ -166,14 +170,27 @@ export function RequestForm({
           <label htmlFor={`${uid}-name`} className="label mb-2 block text-ink-soft">
             Name *
           </label>
-          <input id={`${uid}-name`} name="name" autoComplete="name" className={inputClass} />
+          <input
+            id={`${uid}-name`}
+            name="name"
+            autoComplete="name"
+            defaultValue={v.name}
+            className={inputClass}
+          />
           <FieldError msg={state.errors?.name} />
         </div>
         <div>
           <label htmlFor={`${uid}-phone`} className="label mb-2 block text-ink-soft">
             Telefon
           </label>
-          <input id={`${uid}-phone`} name="phone" autoComplete="tel" className={inputClass} />
+          <input
+            id={`${uid}-phone`}
+            name="phone"
+            autoComplete="tel"
+            maxLength={40}
+            defaultValue={v.phone}
+            className={inputClass}
+          />
           <FieldError msg={state.errors?.phone} />
         </div>
       </div>
@@ -187,6 +204,7 @@ export function RequestForm({
           name="email"
           type="email"
           autoComplete="email"
+          defaultValue={v.email}
           className={inputClass}
         />
         <FieldError msg={state.errors?.email} />
@@ -201,7 +219,10 @@ export function RequestForm({
             id={`${uid}-service`}
             name="service"
             className={inputClass}
-            defaultValue=""
+            // React applies a select's defaultValue only on mount: remount it
+            // when a returned value differs so the form reset restores it.
+            key={`service-${v.service ?? ""}`}
+            defaultValue={v.service ?? ""}
           >
             <option value="" disabled>
               Bitte wählen…
@@ -226,6 +247,7 @@ export function RequestForm({
             inputMode="numeric"
             maxLength={5}
             autoComplete="postal-code"
+            defaultValue={v.plz}
             className={inputClass}
           />
           <FieldError msg={state.errors?.plz} />
@@ -238,8 +260,11 @@ export function RequestForm({
             id={`${uid}-ort`}
             name="ort"
             autoComplete="address-level2"
+            maxLength={80}
+            defaultValue={v.ort}
             className={inputClass}
           />
+          <FieldError msg={state.errors?.ort} />
         </div>
       </div>
 
@@ -247,7 +272,13 @@ export function RequestForm({
         <label htmlFor={`${uid}-zeitraum`} className="label mb-2 block text-ink-soft">
           Zeitraum
         </label>
-        <select id={`${uid}-zeitraum`} name="zeitraum" className={inputClass} defaultValue="">
+        <select
+          id={`${uid}-zeitraum`}
+          name="zeitraum"
+          className={inputClass}
+          key={`zeitraum-${v.zeitraum ?? ""}`}
+          defaultValue={v.zeitraum ?? ""}
+        >
           <option value="">Bitte wählen…</option>
           {zeitraumOptions.map((o) => (
             <option key={o} value={o}>
@@ -265,7 +296,8 @@ export function RequestForm({
           id={`${uid}-message`}
           name="message"
           rows={4}
-          defaultValue={messagePrefill}
+          maxLength={4000}
+          defaultValue={v.message ?? messagePrefill}
           className={`${inputClass} resize-y`}
           placeholder="Was ist zu tun? Wo? Bis wann?"
         />
@@ -276,6 +308,7 @@ export function RequestForm({
         <input
           type="checkbox"
           name="consent"
+          defaultChecked={v.consent === "on"}
           className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
         />
         <span>
