@@ -31,6 +31,7 @@ const KNOWN_SOURCES = [
   "knx-kosten-rechner",
   "knx-loxone-entscheidungshilfe",
   "terrassen-calculator",
+  "waermepumpe-strom-rechner",
   "wallbox-calculator",
   "wintergarten-calculator",
   "wohnung-streichen-calculator",

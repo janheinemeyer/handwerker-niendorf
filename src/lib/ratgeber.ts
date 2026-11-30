@@ -175,10 +175,10 @@ export const RATGEBER_PAGES: RatgeberPage[] = [
   {
     href: "/ratgeber/waermepumpe-stromverbrauch",
     title: "Wärmepumpe: Stromverbrauch",
-    blurb: "Wie viel Strom braucht sie – pro Jahr, Monat und Wintertag? Verbrauch berechnen & mit Tarif/PV senken.",
+    blurb: "Wie viel Strom braucht sie – pro Jahr, Monat und Wintertag? Mit Stromkosten-Rechner & Spartipps (Tarif/PV).",
     topic: "Wärmepumpen-Stromverbrauch",
     cluster: "energie",
-    updated: "2026-11-27",
+    updated: "2026-11-30",
   },
   {
     href: "/ratgeber/warmwasser-waermepumpe",
