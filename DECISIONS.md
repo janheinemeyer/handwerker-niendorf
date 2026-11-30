@@ -700,3 +700,14 @@ These are planning Richtwerte, not measurements, and the result panel says so, i
 - The action validates both as site paths. An invalid value is dropped (`.catch(undefined)`), so it never fails a submission.
 
 **Rollout order:** Migration 0004 must be applied **before** the code deploys. Otherwise the Supabase insert fails on unknown columns; Telegram would still deliver.
+
+## 2026-11-30: The request form keeps typed values after a validation error
+**Decision:** `submitContact` returns the visitor's typed values (`ContactState.values`) on a validation error. The form uses them as `defaultValue` / `defaultChecked`. The two `<select>`s (Leistung, Zeitraum) also get a `key` derived from the returned value.
+
+**Why:** React 19 resets every form after a function action completes (`requestFormReset` in `startHostTransition`), whether or not the result is an error. A visitor who forgot the consent checkbox or mistyped the PLZ lost everything they had typed. That probably cost leads.
+
+**Why the key on the selects:** React applies a `<select>`'s `defaultValue` only on mount (later `defaultValue` changes are ignored unless `multiple` changes). Remounting via `key` sets `defaultSelected` on the right option, so the reset restores it. It also covers a second error with unchanged values.
+
+**Kept:** Progressive enhancement (`action={formAction}`, no `onSubmit`/`preventDefault` workaround).
+
+**Verified (WebKit):** all fields survive a missing consent, the same error twice, and a changed select with a bad PLZ.

@@ -49,7 +49,35 @@ export type ContactState = {
   ok: boolean;
   message: string;
   errors?: Record<string, string>;
+  /**
+   * The visitor's typed values, returned on a validation error. React 19
+   * resets a form after every action, so the form uses these as default
+   * values to keep what was entered.
+   */
+  values?: Partial<Record<EditableField, string>>;
 };
+
+const EDITABLE_FIELDS = [
+  "name",
+  "phone",
+  "email",
+  "service",
+  "plz",
+  "ort",
+  "zeitraum",
+  "message",
+  "consent",
+] as const;
+type EditableField = (typeof EDITABLE_FIELDS)[number];
+
+function typedValues(formData: FormData): ContactState["values"] {
+  const values: Partial<Record<EditableField, string>> = {};
+  for (const field of EDITABLE_FIELDS) {
+    const v = formData.get(field);
+    if (typeof v === "string") values[field] = v.slice(0, 4000);
+  }
+  return values;
+}
 
 /**
  * Best-effort Supabase persistence. Returns true on a stored row. Never throws;
@@ -97,7 +125,12 @@ export async function submitContact(
       const key = String(issue.path[0]);
       errors[key] ??= issue.message;
     }
-    return { ok: false, message: "Bitte prüfen Sie Ihre Eingaben.", errors };
+    return {
+      ok: false,
+      message: "Bitte prüfen Sie Ihre Eingaben.",
+      errors,
+      values: typedValues(formData),
+    };
   }
 
   const {
