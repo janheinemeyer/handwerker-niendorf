@@ -4,6 +4,12 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase";
 import { notifyTelegram, type LeadRecord } from "@/lib/notify";
 
+const sitePath = z
+  .string()
+  .regex(/^\/[a-z0-9\-/]{0,200}$/)
+  .optional()
+  .catch(undefined);
+
 const schema = z.object({
   name: z.string().trim().min(2, "Bitte geben Sie Ihren Namen an."),
   email: z.email("Bitte geben Sie eine gültige E-Mail an."),
@@ -19,6 +25,10 @@ const schema = z.object({
   estimate: z.string().trim().max(80).optional(),
   details: z.string().max(4000).optional(),
   message: z.string().trim().max(4000).optional(),
+  // Origin on our own site (paths only). Informational: an unexpected value
+  // is dropped instead of failing the submission.
+  page: sitePath,
+  referrer_page: sitePath,
   consent: z.literal("on", {
     error: "Bitte stimmen Sie der Datenverarbeitung zu.",
   }),
@@ -90,8 +100,21 @@ export async function submitContact(
     return { ok: false, message: "Bitte prüfen Sie Ihre Eingaben.", errors };
   }
 
-  const { name, email, phone, plz, ort, zeitraum, service, source, estimate, details, message } =
-    parsed.data;
+  const {
+    name,
+    email,
+    phone,
+    plz,
+    ort,
+    zeitraum,
+    service,
+    source,
+    estimate,
+    details,
+    message,
+    page,
+    referrer_page,
+  } = parsed.data;
 
   // `details` is a JSON string from the calculator; parse it defensively.
   let detailsJson: unknown = null;
@@ -115,6 +138,8 @@ export async function submitContact(
     estimate: estimate || null,
     details: detailsJson,
     message: message || null,
+    page: page || null,
+    referrer_page: referrer_page || null,
   };
 
   // Deliver the lead to a durable destination: a Telegram push (notification +

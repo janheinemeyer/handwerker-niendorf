@@ -64,6 +64,12 @@ export function LeadRow({ lead, created }: { lead: Lead; created: string }) {
           {lead.source && (
             <div className="text-xs text-ink-soft">{lead.source}</div>
           )}
+          {(lead.page || lead.referrer_page) && (
+            <div className="max-w-56 whitespace-normal break-all text-xs text-ink-soft">
+              {lead.page && <div>Seite: {lead.page}</div>}
+              {lead.referrer_page && <div>davor: {lead.referrer_page}</div>}
+            </div>
+          )}
         </td>
         <td className="px-3 py-3">
           <select

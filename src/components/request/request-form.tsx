@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { usePathname } from "next/navigation";
+import { useActionState, useId, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "@/app/actions";
+import { previousPagePath } from "@/lib/page-history";
 import type { RequestPrefill } from "./types";
 
 const initial: ContactState = { ok: false, message: "" };
+
+// The page history only changes on navigation, which remounts or re-renders
+// the form anyway – nothing to subscribe to.
+const noSubscribe = () => () => {};
 
 const serviceOptions = [
   "Carport",
@@ -68,6 +74,17 @@ export function RequestForm({
   // field and escape the focus trap).
   const uid = useId();
 
+  // Origin of the lead on our own site: the page the form is on (known on the
+  // server too) and the page before it (client only). Rendered as values, so a
+  // form reset after a failed submit can't wipe them. Paths only, nothing is
+  // stored on the device.
+  const pathname = usePathname();
+  const referrerPage = useSyncExternalStore(
+    noSubscribe,
+    () => previousPagePath(pathname) ?? "",
+    () => "",
+  );
+
   if (state.ok) {
     return (
       <div className="flex min-h-[16rem] flex-col items-start justify-center border border-line-strong bg-paper-2/50 p-8">
@@ -107,6 +124,9 @@ export function RequestForm({
           <input name="company" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+
+      <input type="hidden" name="page" value={pathname} />
+      <input type="hidden" name="referrer_page" value={referrerPage} />
 
       {/* Context carried from the CTA / calculator */}
       {prefill.service && (
