@@ -8,8 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import { RequestForm } from "@/components/request/request-form";
 import type { RequestPrefill } from "@/components/request/types";
+import { recordPagePath } from "@/lib/page-history";
 
 type RequestCtx = {
   openRequest: (prefill: RequestPrefill) => void;
@@ -126,6 +128,12 @@ function RequestDialog({
 export function RequestProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState<RequestPrefill>({});
+
+  // Remember the previous page of our site for the lead's origin (in memory).
+  const pathname = usePathname();
+  useEffect(() => {
+    recordPagePath(pathname);
+  }, [pathname]);
 
   const openRequest = useCallback((p: RequestPrefill) => {
     setPrefill(p);

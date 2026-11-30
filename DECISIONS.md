@@ -682,3 +682,20 @@ The plumbing:
 The first draft (70 / 120 kWh/m², 18 %) was caught in code review: its default showed ≈ 5,600 kWh of heating and contradicted the page's own model.
 
 These are planning Richtwerte, not measurements, and the result panel says so, including the Heizstab caveat.
+
+## 2026-11-30: Leads record their origin page (`page`, `referrer_page`)
+**Decision:** Every lead now stores two values (migration `0004`), shown in the Telegram message ("Seite:", "Davor:") and in `/admin`:
+- `page`: the path where the form was submitted.
+- `referrer_page`: the previous page of our own site in the same tab.
+
+**Why:** `source` names the entry point (tool, CtaBand `…-page`, `homepage-kontakt`). For `homepage-kontakt` it hid where the visitor came from: a Ratgeber reader who clicks "Kontakt" in the header lands on the homepage form, and the Ratgeber page was lost.
+
+**How:**
+- `src/lib/page-history.ts` keeps the previous path **in memory only**: a module variable fed by `RequestProvider` via `usePathname`.
+- `document.referrer` can't be used for this. It doesn't update on Next.js client-side navigation, and the header uses `next/link`.
+- After a full page load the code falls back to a same-origin `document.referrer`. External referrers are never stored.
+- No cookies or sessionStorage are used, so nothing touches the visitor's device storage (TDDDG).
+- The Datenschutz "Kontaktformular" section mentions the two paths.
+- The action validates both as site paths. An invalid value is dropped (`.catch(undefined)`), so it never fails a submission.
+
+**Rollout order:** Migration 0004 must be applied **before** the code deploys. Otherwise the Supabase insert fails on unknown columns; Telegram would still deliver.

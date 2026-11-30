@@ -21,6 +21,10 @@ export type LeadRecord = {
   estimate: string | null;
   details: unknown;
   message: string | null;
+  /** Path the form was submitted on. */
+  page: string | null;
+  /** Previous page of our site in the same tab. */
+  referrer_page: string | null;
 };
 
 // Telegram caps a sendMessage at 4096 chars; message + details can exceed that.
@@ -38,6 +42,8 @@ function formatLead(r: LeadRecord): string {
     r.zeitraum && `Zeitraum: ${r.zeitraum}`,
     r.estimate && `Schätzung: ${r.estimate}`,
     r.source && `Quelle: ${r.source}`,
+    r.page && `Seite: ${r.page}`,
+    r.referrer_page && `Davor: ${r.referrer_page}`,
     r.message && `\nNachricht:\n${r.message}`,
     r.details && `\nKonfiguration:\n${JSON.stringify(r.details, null, 2)}`,
   ]

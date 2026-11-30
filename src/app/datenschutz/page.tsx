@@ -307,7 +307,13 @@ export default function DatenschutzPage() {
             PLZ/Ort, gewünschte Leistung, gewünschter Zeitraum sowie – bei
             Nutzung eines Kostenrechners – die von Ihnen gewählten Angaben und
             die unverbindliche Kostenschätzung) zwecks Bearbeitung der Anfrage
-            und für den Fall von Anschlussfragen bei uns gespeichert.
+            und für den Fall von Anschlussfragen bei uns gespeichert. Zusammen
+            mit der Anfrage speichern wir außerdem, auf welcher Seite unserer
+            Website Sie das Formular abgeschickt haben und welche Seite unserer
+            Website Sie unmittelbar davor aufgerufen hatten (nur der Pfad, z. B.
+            „/ratgeber/carport-masse“; keine externen Websites). Dafür werden
+            keine Cookies gesetzt und keine Daten auf Ihrem Endgerät
+            gespeichert.
           </P>
           <P>
             <strong>Weitergabe an Dienstleister.</strong> Diese Website ist ein

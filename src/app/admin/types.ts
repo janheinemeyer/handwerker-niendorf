@@ -14,6 +14,8 @@ export type Lead = {
   estimate: string | null;
   details: Record<string, unknown> | null;
   message: string | null;
+  page: string | null;
+  referrer_page: string | null;
   status: string | null;
 };
 

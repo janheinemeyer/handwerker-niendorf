@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { usePathname } from "next/navigation";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "@/app/actions";
+import { previousPagePath } from "@/lib/page-history";
 import type { RequestPrefill } from "./types";
 
 const initial: ContactState = { ok: false, message: "" };
@@ -68,6 +70,16 @@ export function RequestForm({
   // field and escape the focus trap).
   const uid = useId();
 
+  // Origin of the lead on our own site: the page the form is on and the page
+  // before it. Filled in after mount (paths only, nothing stored on the device).
+  const pathname = usePathname();
+  const pageRef = useRef<HTMLInputElement>(null);
+  const referrerRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (pageRef.current) pageRef.current.value = pathname;
+    if (referrerRef.current) referrerRef.current.value = previousPagePath(pathname) ?? "";
+  }, [pathname]);
+
   if (state.ok) {
     return (
       <div className="flex min-h-[16rem] flex-col items-start justify-center border border-line-strong bg-paper-2/50 p-8">
@@ -107,6 +119,9 @@ export function RequestForm({
           <input name="company" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+
+      <input ref={pageRef} type="hidden" name="page" defaultValue="" />
+      <input ref={referrerRef} type="hidden" name="referrer_page" defaultValue="" />
 
       {/* Context carried from the CTA / calculator */}
       {prefill.service && (
