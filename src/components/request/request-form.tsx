@@ -187,6 +187,7 @@ export function RequestForm({
             id={`${uid}-phone`}
             name="phone"
             autoComplete="tel"
+            maxLength={40}
             defaultValue={v.phone}
             className={inputClass}
           />
@@ -259,9 +260,11 @@ export function RequestForm({
             id={`${uid}-ort`}
             name="ort"
             autoComplete="address-level2"
+            maxLength={80}
             defaultValue={v.ort}
             className={inputClass}
           />
+          <FieldError msg={state.errors?.ort} />
         </div>
       </div>
 
@@ -293,6 +296,7 @@ export function RequestForm({
           id={`${uid}-message`}
           name="message"
           rows={4}
+          maxLength={4000}
           defaultValue={v.message ?? messagePrefill}
           className={`${inputClass} resize-y`}
           placeholder="Was ist zu tun? Wo? Bis wann?"
