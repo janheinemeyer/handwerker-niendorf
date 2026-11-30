@@ -10,11 +10,12 @@ import {
   Faq,
   type FaqItem,
 } from "@/components/ratgeber";
+import { WaermepumpeStromRechner } from "@/components/waermepumpe-strom-rechner";
 
 export const metadata: Metadata = {
   title: "Wärmepumpe Stromverbrauch pro Jahr, Monat & Tag im Winter",
   description:
-    "Einfamilienhaus: 3.000–6.000 kWh Strom pro Jahr, im Januar rund 1.000 kWh, an einem Wintertag um 0 °C 35–40 kWh. Mit Formel, Kosten und Spartipps (§14a, PV).",
+    "Einfamilienhaus: 3.000–6.000 kWh Strom pro Jahr, im Januar rund 1.000 kWh, an einem Wintertag um 0 °C 35–40 kWh. Mit Stromkosten-Rechner und Spartipps (§14a, PV).",
   alternates: { canonical: "/ratgeber/waermepumpe-stromverbrauch" },
   openGraph: {
     title: "Wärmepumpe Stromverbrauch: So viel Strom braucht sie",
@@ -41,7 +42,7 @@ const faqs: FaqItem[] = [
   },
   {
     q: "Wie berechne ich den Stromverbrauch einer Wärmepumpe?",
-    a: "Mit der Formel: Stromverbrauch pro Jahr = Heizwärmebedarf pro Jahr ÷ Jahresarbeitszahl (JAZ). Beispiel: 15.000 kWh Heizbedarf ÷ JAZ 3,5 = rund 4.300 kWh Strom. Die JAZ sagt, wie viel Wärme aus einer Kilowattstunde Strom entsteht – je höher, desto weniger Strom.",
+    a: "Mit der Formel: Stromverbrauch pro Jahr = Heizwärmebedarf pro Jahr ÷ Jahresarbeitszahl (JAZ). Beispiel: 15.000 kWh Heizbedarf ÷ JAZ 3,5 = rund 4.300 kWh Strom. Die JAZ sagt, wie viel Wärme aus einer Kilowattstunde Strom entsteht – je höher, desto weniger Strom. Für Ihr Haus rechnet der Stromkosten-Rechner auf dieser Seite das mit Wohnfläche, Gebäudezustand, Heizflächen, Warmwasser und Ihrem Strompreis durch.",
   },
   {
     q: "Was kostet der Strom für eine Wärmepumpe pro Jahr?",
@@ -90,6 +91,19 @@ export default function WaermepumpeStromverbrauchPage() {
         Wärmepumpentarif (10–30 % günstiger) und eigenem Solarstrom sinken die
         Kosten weiter.
       </TlDr>
+
+      {/* Interactive electricity cost calculator */}
+      <section id="rechner" aria-label="Wärmepumpen-Stromkosten-Rechner" className="mt-10">
+        <p className="label text-accent">Wärmepumpen-Stromkosten-Rechner</p>
+        <h2 className="mt-3 font-display text-xl font-bold sm:text-2xl">
+          Wie viel Strom braucht Ihre Wärmepumpe? Jetzt berechnen.
+        </h2>
+        <p className="mt-3 max-w-md text-sm text-ink-soft">
+          Wohnfläche, Gebäudezustand und Strompreis eingeben – der Rechner zeigt
+          Stromverbrauch und Kosten pro Jahr, pro Monat und im Januar.
+        </p>
+        <WaermepumpeStromRechner />
+      </section>
 
       <H2 id="wie-viel">Wie viel Strom braucht eine Wärmepumpe?</H2>
       <P>

@@ -658,3 +658,21 @@ The plumbing:
 **Scope vs. CLAUDE.md "no analytics dashboards yet":** The admin view is deliberately one plain table, not a dashboard. The user asked for the data in order to optimise.
 
 **Consequences:** Every new tool must call the hook, which is documented in CLAUDE.md. The raw `config` JSON can be queried later (e.g. "most-calculated carport material") without schema changes. There is no retention job yet; at our scale the table stays small, so revisit at ~100k rows.
+
+## 2026-11-30: Electricity-cost calculator on `waermepumpe-stromverbrauch`
+**Decision:** The page gets a `WaermepumpeStromRechner`.
+- **Logic:** lives in `src/lib/waermepumpe-strom.ts`.
+- **Inputs:** Wohnfläche, Gebäudezustand, Luft-Wasser vs. Erdwärme, Heizkörper vs. Fußbodenheizung, Warmwasser + Personen, and Strompreis.
+- **Output:** kWh and € per year (±15 %), the monthly average and January.
+- **Tracking:** It is tracked like every tool (source `waermepumpe-strom-rechner`).
+
+**Why:** After PR #99 the page reached pos ~8 and gets clicks, but it had no tool, so the tracking saw nothing there. Autocomplete shows "rechner" and "berechnen" (13× each) among the top modifiers. Competitors (Enpal, Vattenfall, co2online) use the same formula (Wärmebedarf ÷ JAZ × Preis). Our differentiators: the numbers line up with the page's own table, plus the January value (the winter "Abschlag" question) from the Hamburg model.
+
+**Parameters**, chosen so that 150 m² reproduces the page table:
+- **Heat demand:** 70 / 120 / 180 kWh/m²a (Neubau / teilsaniert / unsaniert).
+- **JAZ heating:** Luft 3.8 with FBH / 3.2 with Heizkörper, Erde 4.4 / 3.8, −0.3 if unsaniert.
+- **Results at 150 m²:** Neubau+FBH ≈ 2,800 kWh, teilsaniert+HK ≈ 5,600, unsaniert+HK ≈ 9,300.
+- **Warmwasser:** 700 kWh heat per person ÷ JAZ 2.8, so 4 people ≈ 1,000 kWh, matching the page.
+- **January share:** 18 % of heating electricity (from the 2026-11-27 model) plus 1/12 of the Warmwasser.
+
+These are planning Richtwerte, not measurements, and the result panel says so, including the Heizstab caveat.
