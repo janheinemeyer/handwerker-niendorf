@@ -10,11 +10,12 @@ import {
   Faq,
   type FaqItem,
 } from "@/components/ratgeber";
+import { FliesenLegenCalculator } from "@/components/fliesen-legen-calculator";
 
 export const metadata: Metadata = {
   title: "Fliesen legen lassen: Kosten pro m² mit & ohne Material",
   description:
-    "Was kostet Fliesen legen? Der Fliesenleger nimmt 30–60 €/m² für die reine Verlegung, im Bad mit Abdichtung 60–90 €/m². Ein komplettes Bad (8–12 m²) liegt bei 3.000–8.000 € inkl. Material. Preise pro m², Stundenlohn, Beispielrechnung & Spartipps für Hamburg.",
+    "Was kostet Fliesen legen? Der Fliesenleger nimmt 30–60 €/m² für die reine Verlegung, im Bad mit Abdichtung 60–90 €/m². Ein komplettes Bad (8–12 m²) liegt bei 3.000–8.000 € inkl. Material. Preise pro m², Stundenlohn, Beispielrechnung & Spartipps für Hamburg – mit Kostenrechner.",
   alternates: { canonical: "/ratgeber/fliesen-legen-kosten" },
   openGraph: {
     title: "Fliesen legen lassen: Kosten pro m² & im Bad",
@@ -71,7 +72,7 @@ export default function FliesenLegenKostenPage() {
           lassen: Kosten
         </>
       }
-      updated="September 2026"
+      updated="Dezember 2026"
       breadcrumb={[
         { name: "Start", href: "/" },
         { name: "Ratgeber", href: "/ratgeber" },
@@ -90,6 +91,18 @@ export default function FliesenLegenKostenPage() {
         Preistreiber sind Abdichtung, Fliesenformat und das Entfernen alter
         Fliesen. In Hamburg kalkulieren Sie eher am oberen Rand.
       </TlDr>
+
+      <section id="rechner" aria-label="Fliesen-Kostenrechner" className="mt-10">
+        <p className="label text-accent">Kostenrechner</p>
+        <h2 className="mt-3 font-display text-xl font-bold sm:text-2xl">
+          Was kostet es, Ihre Fläche fliesen zu lassen?
+        </h2>
+        <p className="mt-3 max-w-md text-sm text-ink-soft">
+          Fläche, Bereich und Format wählen, mit oder ohne Material – Sie
+          erhalten sofort eine Richtwert-Spanne. Unverbindlich, kein Angebot.
+        </p>
+        <FliesenLegenCalculator />
+      </section>
 
       <H2 id="preise-pro-qm">Was kostet Fliesen legen pro m²?</H2>
       <P>

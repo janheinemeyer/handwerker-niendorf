@@ -207,10 +207,10 @@ export const RATGEBER_PAGES: RatgeberPage[] = [
   {
     href: "/ratgeber/fliesen-legen-kosten",
     title: "Fliesen legen lassen: Kosten",
-    blurb: "Preise pro m² für Boden, Wand & Bad – mit Abdichtung, Stundenlohn, Beispielrechnung & Spartipps.",
+    blurb: "Preise pro m² für Boden, Wand & Bad – mit Abdichtung, Stundenlohn, Kostenrechner & Spartipps.",
     topic: "Fliesenarbeiten",
     cluster: "innen",
-    updated: "2026-09-25",
+    updated: "2026-12-09",
   },
   {
     href: "/ratgeber/wohnung-streichen-kosten",

@@ -762,3 +762,37 @@ We also *expect* tools to convert better as lead entry points. That is unmeasure
 - sistrix.de/news/google-november-core-update-2026 (updated 7.12.)
 - seo-suedwest.de/11049 (balance of winners and losers)
 - searchenginejournal.com/google-december-2026-core-update/598760 (December announcement, quoting the Search Status Dashboard)
+
+## 2026-12-09: Cost calculator on `fliesen-legen-kosten` (first front-5 retrofit)
+**Decision:**
+- `fliesen-legen-kosten` gets `FliesenLegenCalculator`, placed right after the TlDr and tracked as `fliesen-legen-calculator`.
+- Inputs:
+  - area: 5–200 m², Boden and Wand together
+  - Bereich: Boden / Wand / Bad mit Abdichtung
+  - format: Standard / Großformat from 60 × 60
+  - toggles: Material, alte Fliesen entfernen, Untergrund vorbereiten, Ballungsraum
+- Output: a range (−15 % / +20 % around the estimate), line items and €/m².
+
+**Why:**
+- This is the largest page without a tool (~965 impressions in 14 days, pos 71 → 32 after the November core update). See strategy front 5 (2026-12-09).
+- The page has had stable traffic without a tool, so a retrofit now gives a clean before/after test for the front-5 hypothesis at the 12-27 check.
+- Inputs follow demand:
+  - Autocomplete for "fliesen legen kosten" / "fliesenleger kosten" / "fliesen verlegen preis" is dominated by **mit/ohne Material** (43 and 24 mentions among the modifiers).
+  - Then concrete areas (10/40/100 qm), Großformat sizes (60×60 … 120×120), Bad and entfernen.
+  - GSC shows "fliesen austauschen kosten" (17 impressions) and "…preis pro m2 ohne material".
+- Of the SERP competitors only clean-invoice.com offers a tiles calculator, and it computes material quantity, not cost.
+
+**Rates:** All rates are the midpoints of the page's own CostTable, so calculator and text can't disagree:
+- Verlegung per Bereich:
+  - Boden 42 €/m² (30–55)
+  - Wand 52 €/m² (40–65)
+  - Bad 75 €/m² (60–90, including the waterproofing)
+- Großformat +30 €/m², which lands inside the page's 55–120 range.
+- Material 30 €/m², entfernen 25 €/m², Untergrund 17 €/m².
+- Ballungsraum +25 % on labour only. The page says +20–30 %. Material is not regionally priced.
+
+Sanity checks against the page:
+- 30 m² Bad with Untergrund and Hamburg ≈ 4,400 €, against the page example's Hamburg range of ~3,100–6,300 € without demolition.
+- 10 m² Boden including material ≈ 720 €, against the FAQ's 400–1,150 €.
+
+**Minimum area of 5 m²:** Line items round to 10 € and the total to 100 €. Below ~5 m² the range would collapse into "100 € – 100 €". The page already says tiny areas are often billed hourly or with a Mindestpauschale, so below 10 m² the result shows that hint instead of inventing a flat rate.
