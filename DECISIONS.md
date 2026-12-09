@@ -788,11 +788,13 @@ We also *expect* tools to convert better as lead entry points. That is unmeasure
   - Wand 52 €/m² (40–65)
   - Bad 75 €/m² (60–90, including the waterproofing)
 - Großformat +30 €/m², which lands inside the page's 55–120 range.
-- Material 30 €/m², entfernen 25 €/m², Untergrund 17 €/m².
+- Material 35 €/m², entfernen 25 €/m², Untergrund 17 €/m².
 - Ballungsraum +25 % on labour only. The page says +20–30 %. Material is not regionally priced.
 
 Sanity checks against the page:
-- 30 m² Bad with Untergrund and Hamburg ≈ 4,400 €, against the page example's Hamburg range of ~3,100–6,300 € without demolition.
-- 10 m² Boden including material ≈ 720 €, against the FAQ's 400–1,150 €.
+- 30 m² Bad with Untergrund and Hamburg ≈ 4,500 €, against the page example's Hamburg range of ~3,100–6,300 € without demolition.
+- 10 m² Boden including material ≈ 770 €, against the FAQ's 400–1,150 €.
 
-**Minimum area of 5 m²:** Line items round to 10 € and the total to 100 €. Below ~5 m² the range would collapse into "100 € – 100 €". The page already says tiny areas are often billed hourly or with a Mindestpauschale, so below 10 m² the result shows that hint instead of inventing a flat rate.
+**Rounding:** Line items round to 10 € (the new shared `round10`/`eur10` in `calculator-ui`). The shown Richtwert is their sum, so the breakdown always adds up. Only the range rounds to 100 €.
+
+**Minimum area of 5 m²:** Below ~5 m² the 100-€ range would collapse into "100 € – 100 €". The page already says tiny areas are often billed hourly or with a Mindestpauschale, so below 10 m² the result shows that hint instead of inventing a flat rate.

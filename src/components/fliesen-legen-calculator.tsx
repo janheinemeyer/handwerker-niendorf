@@ -8,8 +8,10 @@ import {
   Toggle,
   NumberField,
   clampNumber,
+  round10,
   round100,
   eur,
+  eur10,
 } from "@/components/calculator-ui";
 
 /*
@@ -17,7 +19,7 @@ import {
   Rates are the midpoints of the page's own CostTable (Stand Juni 2026):
   Boden 30–55, Wand 40–65, Bad inkl. Abdichtung 60–90 €/m² Arbeit; Großformat
   (55–120 €/m²) modelled as +30 €/m² on top of the area rate; alte Fliesen
-  entfernen 15–35, Untergrund 10–25, Material 10–60 €/m² (mid-range 30).
+  entfernen 15–35, Untergrund 10–25, Material 10–60 €/m².
   Checked against the page's 30-m² bath example (Hamburg, ohne Abriss
   ~3.100–6.300 €) and the FAQ's 10 m² Boden (~400–1.150 €). The Ballungsraum
   surcharge (+20–30 %, here 25 %) applies to labour only. Output is a rounded
@@ -36,7 +38,7 @@ const BEREICH_NAME: Record<Bereich, string> = {
 // € per m² (Stand Juni 2026).
 const VERLEGUNG: Record<Bereich, number> = { boden: 42, wand: 52, bad: 75 };
 const GROSSFORMAT = 30;
-const MATERIAL = 30;
+const MATERIAL = 35;
 const ENTFERNEN = 25;
 const UNTERGRUND = 17;
 const REGION_SURCHARGE = 0.25;
@@ -46,9 +48,7 @@ const M2_MAX = 200;
 /** Below this, Anfahrt/Einrichten weigh heavily; some Betriebe bill by the hour. */
 const SMALL_AREA = 10;
 
-// Line items are small at a few m², so they round to 10 € (eur() rounds to 100 €).
-const nf = new Intl.NumberFormat("de-DE");
-const eur10 = (n: number) => `${nf.format(Math.round(n / 10) * 10)} €`;
+const m2Format = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
 
 export function FliesenLegenCalculator() {
   const [flaeche, setFlaeche] = useState("10");
@@ -69,7 +69,7 @@ export function FliesenLegenCalculator() {
     // Ballungsraum-Aufschlag nur auf die Arbeit – Material wird regional nicht teurer.
     const regionDelta = region ? (verlegung + abriss + vorbereitung) * REGION_SURCHARGE : 0;
 
-    const rows: { label: string; value: number }[] = [
+    const rawRows: { label: string; value: number }[] = [
       { label: "Verlegung", value: verlegung },
       ...(abriss ? [{ label: "Alte Fliesen entfernen", value: abriss }] : []),
       ...(vorbereitung ? [{ label: "Untergrund vorbereiten", value: vorbereitung }] : []),
@@ -77,6 +77,9 @@ export function FliesenLegenCalculator() {
       ...(regionDelta ? [{ label: "Aufschlag Ballungsraum", value: regionDelta }] : []),
     ];
 
+    // Line items are small at a few m², so they round to 10 € (not 100 €); the
+    // Richtwert is their sum, so the breakdown always adds up to it.
+    const rows = rawRows.map((r) => ({ label: r.label, value: round10(r.value) }));
     const total = rows.reduce((sum, r) => sum + r.value, 0);
 
     return { total, low: round100(total * 0.85), high: round100(total * 1.2), rows };
@@ -84,7 +87,7 @@ export function FliesenLegenCalculator() {
 
   const request = useMemo(() => {
     const parts = [
-      `${m2} m² ${BEREICH_NAME[bereich]}`,
+      `${m2Format.format(m2)} m² ${BEREICH_NAME[bereich]}`,
       format === "gross" ? "Großformat" : "Standardformat",
       material ? "inkl. Material" : "reine Arbeit",
     ];
@@ -116,7 +119,7 @@ export function FliesenLegenCalculator() {
           max={M2_MAX}
           step={1}
           unit="m²"
-          hint="Boden + Wand zusammen, ab 5 m²"
+          hint="5–200 m², Boden + Wand zusammen"
         />
         <Segmented<Bereich>
           label="Wo wird gefliest?"
@@ -173,7 +176,7 @@ export function FliesenLegenCalculator() {
             {eur(calc.high)}
           </p>
           <p className="mt-2 text-xs text-paper/50">
-            Richtwert: {eur(calc.total)} · {material ? "inkl. Material" : "reine Arbeit"} · ca.{" "}
+            Richtwert: {eur10(calc.total)} · {material ? "inkl. Material" : "reine Arbeit"} · ca.{" "}
             {Math.round(calc.total / m2)} €/m²
           </p>
           {m2 < SMALL_AREA && (
