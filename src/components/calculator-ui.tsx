@@ -12,6 +12,9 @@ import { useRef } from "react";
 const nf = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
 export const round100 = (n: number) => Math.round(n / 100) * 100;
 export const eur = (n: number) => `${nf.format(round100(n))} €`;
+/** For small jobs whose line items would round to 0 € at €100 precision. */
+export const round10 = (n: number) => Math.round(n / 10) * 10;
+export const eur10 = (n: number) => `${nf.format(round10(n))} €`;
 
 export function Segmented<T extends string>({
   label,

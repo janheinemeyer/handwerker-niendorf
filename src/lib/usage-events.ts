@@ -27,6 +27,7 @@ const KNOWN_SOURCES = [
   "carport-genehmigung-pruefer",
   "carport-masse-rechner",
   "einfahrt-calculator",
+  "fliesen-legen-calculator",
   "gastro-terrassen-calculator",
   "knx-kosten-rechner",
   "knx-loxone-entscheidungshilfe",
