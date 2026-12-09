@@ -711,3 +711,41 @@ These are planning Richtwerte, not measurements, and the result panel says so, i
 **Kept:** Progressive enhancement (`action={formAction}`, no `onSubmit`/`preventDefault` workaround).
 
 **Verified (WebKit):** all fields survive a missing consent, the same error twice, and a changed select with a bad PLZ.
+
+## 2026-12-09: SEO front 5, "Funktion statt bloßer Text" (after the November 2026 core update)
+**Decision:** `research/seo/STRATEGY.md` gets a fifth defensible front and a playbook step:
+- Every Ratgeber page needs a tool (calculator, checker or decision aid) that gives a personal result, or its own data that an AI summary can't reproduce.
+- New pages start with one.
+- Existing text-only pages get one in order of impressions, starting with `fliesen-legen-kosten`.
+- The tool is tracked like the existing ones.
+- We treat this as a **working hypothesis**, not settled fact.
+
+**Why:** Context on the core updates:
+- The November 2026 core update ran 10–24.11.2026. A December core update was pre-announced on 24.11. ("scheduled for December"); it has no confirmed start yet.
+- Google gave no criteria for November.
+- SISTRIX's German visibility analysis (9.11. vs 29.11.) found the dividing line between sites with their own data or function (DeepL +52 %, Kachelmannwetter +48 %, review/profile directories) and content an AI Overview can summarise in a few sentences (gutefrage −33 %, editorial advice and travel/health guides, price comparisons). SISTRIX says it can't tell whether Google draws that line on purpose.
+- Neither SISTRIX nor SEO Südwest reports anything specific about calculators or home-improvement cost guides, so applying the finding to us is an extrapolation.
+
+**Our own data doesn't show the effect yet.** GSC compares 27.10.–09.11. (before) with 24.11.–07.12. (after). Of 32 Ratgeber pages, 14 have a tool and 18 don't:
+
+| | Impressions | Clicks | Impression-weighted position |
+|---|---|---|---|
+| Pages with a tool | 1,696 → 4,436 (+162 %) | 5 → 27 | 21.4 → 19.7 |
+| Pages without a tool | 1,167 → 3,069 (+163 %) | 10 → 21 | 25.9 → 20.2 |
+
+- The site rose across the board.
+- Pages without a tool gained more on position: +9.6 places on average per page vs +2.9 (pages with ≥20 impressions before).
+- The click lead of the tool pages comes mostly from `waermepumpe-stromverbrauch`, whose calculator went live on 30.11. during the heating season.
+- The numbers are small and seasonal, so neither direction is proven.
+
+We still adopt the rule because it is cheap for us: the calculator pattern and the tracking already exist. Tools also convert better as lead entry points, whatever they do for ranking.
+
+**Measure:**
+- At the 2026-12-27 check, and again one week after the December core update finishes, repeat the tool/no-tool comparison per page group.
+- Also check `usage_events` (views → results → CTA) against GSC clicks.
+- If text-only pages keep up after both updates, demote front 5 to "nice to have".
+
+**Sources:**
+- sistrix.de/news/google-november-core-update-2026 (updated 7.12.)
+- seo-suedwest.de/11049 (balance of winners and losers)
+- searchenginejournal.com/google-december-2026-core-update/598760 (December announcement, quoting the Search Status Dashboard)
