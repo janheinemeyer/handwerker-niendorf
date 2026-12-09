@@ -132,9 +132,11 @@ export default function Page() {
 
 SEO/GEO conventions: open with a `TlDr` direct answer (keyword + number), use
 question-shaped `H2` ids, include machine-readable `CostTable`s, and always a
-`Faq`. Every page should also carry a tool that gives a personal result, such as a
-calculator, checker or decision aid (strategy front 5 in `research/seo/STRATEGY.md`,
-a working hypothesis after the November 2026 core update). A page-specific
+`Faq`. Every Ratgeber article page (not the `/ratgeber` index or print subpages)
+should also carry a tool that gives a personal result, such as a calculator,
+checker or decision aid. This is strategy front 5 in `research/seo/STRATEGY.md`, a
+working hypothesis after the November 2026 core update, up for review after the
+December update (`DECISIONS.md` 2026-12-09). A page-specific
 interactive widget (e.g. the carport
 `CarportCalculator`) is a separate Client Component dropped into the body.
 **Every calculator/tool must be tracked:** build its `request` object

@@ -714,7 +714,8 @@ These are planning Richtwerte, not measurements, and the result panel says so, i
 
 ## 2026-12-09: SEO front 5, "Funktion statt bloßer Text" (after the November 2026 core update)
 **Decision:** `research/seo/STRATEGY.md` gets a fifth defensible front and a playbook step:
-- Every Ratgeber page needs a tool (calculator, checker or decision aid) that gives a personal result, or its own data that an AI summary can't reproduce.
+- Every Ratgeber article page (not the `/ratgeber` index or print subpages like `checkliste`) needs a tool that gives a personal result: a calculator, checker or decision aid.
+- Own data such as Hamburg prices or Bezirksamt tables helps as well, but it doesn't replace the tool.
 - New pages start with one.
 - Existing text-only pages get one in order of impressions, starting with `fliesen-legen-kosten`.
 - The tool is tracked like the existing ones.
@@ -726,24 +727,36 @@ These are planning Richtwerte, not measurements, and the result panel says so, i
 - SISTRIX's German visibility analysis (9.11. vs 29.11.) found the dividing line between sites with their own data or function (DeepL +52 %, Kachelmannwetter +48 %, review/profile directories) and content an AI Overview can summarise in a few sentences (gutefrage −33 %, editorial advice and travel/health guides, price comparisons). SISTRIX says it can't tell whether Google draws that line on purpose.
 - Neither SISTRIX nor SEO Südwest reports anything specific about calculators or home-improvement cost guides, so applying the finding to us is an extrapolation.
 
-**Our own data doesn't show the effect yet.** GSC compares 27.10.–09.11. (before) with 24.11.–07.12. (after). Of 32 Ratgeber pages, 14 have a tool and 18 don't:
+**Our own data points slightly the other way so far.** GSC compares 27.10.–09.11. (before) with 24.11.–07.12. (after).
+
+Method:
+- 31 Ratgeber pages are grouped by whether a tool was live in **both** windows.
+- 12 pages have a tool: every component using `useCalculatorTracking`, all live since June–October 2026.
+- 19 pages have none. This group includes the static `carport-bebauungsplan/checkliste`.
+- `waermepumpe-stromverbrauch` is left out because its calculator went live on 30.11., inside the "after" window.
 
 | | Impressions | Clicks | Impression-weighted position |
 |---|---|---|---|
-| Pages with a tool | 1,696 → 4,436 (+162 %) | 5 → 27 | 21.4 → 19.7 |
-| Pages without a tool | 1,167 → 3,069 (+163 %) | 10 → 21 | 25.9 → 20.2 |
+| 12 pages with a tool | 1,643 → 3,807 (+132 %) | 4 → 18 | 21.5 → 20.9 |
+| 19 pages without a tool | 1,170 → 3,070 (+162 %) | 11 → 21 | 25.8 → 20.2 |
 
 - The site rose across the board.
-- Pages without a tool gained more on position: +9.6 places on average per page vs +2.9 (pages with ≥20 impressions before).
-- The click lead of the tool pages comes mostly from `waermepumpe-stromverbrauch`, whose calculator went live on 30.11. during the heating season.
-- The numbers are small and seasonal, so neither direction is proven.
+- Pages without a tool gained more impressions and more position: +9.6 places per page on average vs +2.6, counting pages with ≥20 impressions before.
+- Tool pages gained relatively more clicks (4 → 18), but the absolute numbers are tiny.
+- The data is small and seasonal, so no direction is proven. Our data doesn't support the hypothesis yet.
 
-We still adopt the rule because it is cheap for us: the calculator pattern and the tracking already exist. Tools also convert better as lead entry points, whatever they do for ranking.
+We still adopt the rule for three reasons:
+- The user's call.
+- The industry pattern.
+- It is cheap for us: the calculator pattern and the tracking already exist.
+
+We also *expect* tools to convert better as lead entry points. That is unmeasured and gets checked via `usage_events` below.
 
 **Measure:**
-- At the 2026-12-27 check, and again one week after the December core update finishes, repeat the tool/no-tool comparison per page group.
+- Repeat this exact comparison (same grouping rule, `waermepumpe-stromverbrauch` now a tool page for later windows) at the 2026-12-27 check.
+- Repeat it again one week after the December core update finishes, comparing one week after with one week before its start. The start date isn't known yet, so there is no reminder; the follow-up is noted in the agent memory for the 12-27 check.
 - Also check `usage_events` (views → results → CTA) against GSC clicks.
-- If text-only pages keep up after both updates, demote front 5 to "nice to have".
+- If text-only pages keep up with or beat tool pages after both updates, demote front 5 to "nice to have" and remove the line from `CLAUDE.md`.
 
 **Sources:**
 - sistrix.de/news/google-november-core-update-2026 (updated 7.12.)
