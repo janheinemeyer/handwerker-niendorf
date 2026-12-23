@@ -62,8 +62,10 @@ prerenders the static pages, so a render-time error there fails the build.
     writes come from the service role (bypasses RLS), so anon/authenticated
     clients cannot touch the tables.
 - **Admin** (`src/app/admin/`): one shared password, a signed session cookie
-  (`src/lib/admin-auth.ts`), and `src/middleware.ts` guarding everything under
-  `/admin`. Shows the leads with their status and the usage table.
+  (`src/lib/admin-auth.ts`), and `src/middleware.ts` guarding the pages under
+  `/admin` except the login. Server Actions can be called without going through
+  that middleware, so each admin action checks `isValidSession` itself (see
+  `updateLeadStatus`). Shows the leads with their status and the usage table.
 
 ## Design system
 
@@ -196,5 +198,4 @@ deploying code that needs it, otherwise leads fail to store.
 
 ## Legal pages
 
-`/impressum` and `/datenschutz` are live. The Datenschutz page describes what the
-request form and the usage tracking store.
+`/impressum` and `/datenschutz` are live, no longer stubs.
