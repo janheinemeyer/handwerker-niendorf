@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase";
 import { notifyTelegram } from "@/lib/notify";
+import { BUSINESS } from "@/lib/site";
 
 type LeadRecord = {
   name: string;
@@ -98,18 +99,28 @@ function typedValues(formData: FormData): ContactState["values"] {
 }
 
 /**
- * Best-effort Supabase persistence. Returns true on a stored row. Never throws;
- * bounded with a 3s abort so a stalled DB can't keep the action pending.
+ * Stores the lead in Supabase, with one retry. Returns true on a stored row,
+ * never throws. Both attempts use the same id: if the first one was saved but
+ * its answer came too late, the retry hits the primary key instead of creating
+ * a second row.
  */
-async function insertLead(record: LeadRecord): Promise<boolean> {
+async function storeLead(record: LeadRecord): Promise<boolean> {
+  const row = { id: crypto.randomUUID(), ...record };
+  return (await insertLead(row)) || (await insertLead(row));
+}
+
+/** One attempt, bounded so a stalled DB can't keep the action pending. */
+async function insertLead(row: LeadRecord & { id: string }): Promise<boolean> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3000);
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
     const supabase = createAdminClient();
     const { error } = await supabase
       .from("contact_submissions")
-      .insert(record)
+      .insert(row)
       .abortSignal(controller.signal);
+    // unique_violation: the earlier attempt did store the row.
+    if (error?.code === "23505") return true;
     if (error) {
       console.error("[lead] Supabase insert failed:", error.message);
       return false;
@@ -193,30 +204,33 @@ export async function submitContact(
     referrer_page: referrer_page || null,
   };
 
-  // Supabase holds the only durable copy. Telegram gets no customer data, only
-  // whether storing worked, so it runs second. Both are best-effort; neither may
-  // fail the submission for the user.
-  const stored = await insertLead(record);
+  // Supabase holds the only durable copy, so a lead that isn't stored must not
+  // look like a success to the visitor. Telegram gets no customer data, only
+  // whether storing worked, and never affects the result.
+  const stored = await storeLead(record);
   if (!stored) {
-    // Last resort: the log is the only copy. Logging full PII is the lesser evil
-    // versus silently losing the lead. Logged before the Telegram call, which
-    // tells the reader to look for this line.
+    // In case the visitor doesn't try again, the log keeps the lead for a while.
+    // Logged before the Telegram call, which tells the reader to look for it.
     console.error(
       "[lead] NICHT gespeichert — Fallback-Log:",
       JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
     );
+    await notifyTelegram(false);
+    return {
+      ok: false,
+      message: `Ihre Anfrage konnte gerade nicht gespeichert werden. Bitte versuchen Sie es erneut oder rufen Sie uns an: ${BUSINESS.phone}.`,
+      values: typedValues(formData),
+    };
   }
 
-  const telegram = await notifyTelegram(stored);
-  if (stored) {
-    // Stored in Supabase — keep logs free of customer PII.
-    console.log("[lead] gespeichert", {
-      source: record.source,
-      service: record.service,
-      plz: record.plz,
-      telegram,
-    });
-  }
+  const telegram = await notifyTelegram(true);
+  // Stored in Supabase — keep logs free of customer PII.
+  console.log("[lead] gespeichert", {
+    source: record.source,
+    service: record.service,
+    plz: record.plz,
+    telegram,
+  });
 
   return {
     ok: true,
