@@ -6,62 +6,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Marketing one-pager for **Handwerk Niendorf**, a (fictional) tradesman/craftsman
-business in Hamburg-Niendorf. Single German-language landing page plus a working
-contact form that stores submissions in Supabase. Next.js App Router.
+**Handwerk Niendorf** (https://handwerker-niendorf.de), a German-language
+lead-generation site for trades work in and around Hamburg-Niendorf. It is a
+**referral service**: it connects visitors with independent tradespeople and does
+not do the work itself (see the Impressum).
+
+What exists: the homepage, the Ratgeber (SEO articles with calculators), a request
+form, and an admin area at `/admin` with the leads and an anonymous usage table.
 
 ## Where this is heading
 
-Current state is a static one-pager + contact form. Direction: a
-**lead-generation platform** — the public site captures leads, an **admin
-backend** triages them, and qualified leads are **dispatched to third-party
-partners**. We build toward that in stages; the contact form is stage 0.
+Next stage: qualified leads are **dispatched to third-party partners**. Size
+solutions for a local trades business (hundreds of leads, not millions).
 
-**Build for today's scale, design for tomorrow's shape.** Don't scaffold the
-admin backend or dispatch engine before they're needed — but when you add data
-access, put it where the platform will want it (see Engineering principles).
-Size solutions for a local trades business (hundreds of leads, not millions);
-reach for heavy machinery only when a real number demands it.
-
-**What NOT to build yet** (unless explicitly asked): auth / admin UI,
-partner-dispatch logic, CRM features, email/SMS automation, analytics
-dashboards, payments. Keep each PR scoped to one shippable change.
+**What NOT to build yet** (unless explicitly asked): partner-dispatch logic, CRM
+features beyond the lead status, email/SMS automation, analytics beyond the usage
+table in `/admin`, payments. Keep each PR scoped to one shippable change.
 
 ## Commands
 
 ```bash
 npm run dev      # dev server (Turbopack) on http://localhost:3000
-npm run build    # production build — also runs tsc and prerenders the page
-npm run lint     # eslint (flat config via eslint-config-next)
+npm run build    # production build — also runs tsc and prerenders the static pages
+npm run lint     # eslint + scripts/check-content.mjs (German quotes, prose props)
 npm start        # serve the production build
 ```
 
 No test suite. `npm run build` is the verification gate: it type-checks and
-statically prerenders `/`, so any render-time error fails the build.
+prerenders the static pages, so a render-time error there fails the build.
 
 ## Architecture
 
 - **Next.js 16, App Router, React 19, Tailwind CSS v4, TypeScript.** Import alias
   `@/*` → `src/*`.
-- `src/app/page.tsx` composes the page from section components in
+- `src/app/page.tsx` composes the homepage from section components in
   `src/components/*` (`hero`, `services`, `process`, `about`, `contact`,
-  `site-header`, `site-footer`). The page is fully static; only the contact form
-  is interactive.
-- **Contact flow** (the one piece of real logic):
-  - `src/components/contact-form.tsx` — Client Component. `useActionState` +
+  `site-header`, `site-footer`).
+- `src/lib/site.ts` holds the domain and the business name, address and phone.
+  Use it instead of repeating them.
+- **Request flow:**
+  - `src/components/request/request-form.tsx` — Client Component. `useActionState` +
     `useFormStatus`, posts to the `submitContact` Server Action. Includes a
-    visually-hidden honeypot field (`company`).
+    visually-hidden honeypot field (`company`). Calculators open it prefilled via
+    `RequestButton`.
   - `src/app/actions.ts` — `"use server"`. Validates with **Zod v4** (note the v4
-    API: `z.email()`, and `{ error }` not `errorMap`), then inserts via the admin
-    client. Returns a `ContactState` used for inline field errors.
+    API: `z.email()`, and `{ error }` not `errorMap`), then sends the lead to
+    Telegram (`src/lib/notify.ts`) and stores it in Supabase, in parallel. The
+    visitor sees success even if both fail; the lead is then only in the server
+    log. Returns a `ContactState` with field errors and the typed values.
   - `src/lib/supabase.ts` — server-only Supabase client built from the
     **service-role key**. Never import from a Client Component; the key must not
     reach the browser.
-  - `supabase/migrations/0001_contact_submissions.sql` — the
-    `contact_submissions` table. **RLS is on with no policies on purpose**:
-    inserts come from the service role (bypasses RLS), so anon/authenticated
-    clients cannot touch the table. If you switch to client-side inserts you must
-    add an INSERT policy.
+  - `supabase/migrations/` — `contact_submissions` (`0001`, extended by `0002` and
+    `0004`) and `usage_events` (`0003`). **RLS is on with no policies on purpose**:
+    writes come from the service role (bypasses RLS), so anon/authenticated
+    clients cannot touch the tables.
+- **Admin** (`src/app/admin/`): one shared password, a signed session cookie
+  (`src/lib/admin-auth.ts`), and `src/middleware.ts` guarding everything under
+  `/admin`. Shows the leads with their status and the usage table.
 
 ## Design system
 
@@ -158,9 +160,7 @@ Whether you push branches here or open PRs from a fork, the rules are the same:
   merge.
 - **Branch from `main`**, one feature per branch / PR. Don't branch off another
   feature branch.
-- **`npm run build` is the verification gate** — it type-checks and prerenders
-  `/`, so any render-time error fails it. A task is not done while the build is
-  red. The build needs **no secrets** (the Supabase client is constructed lazily
+- A task is not done while `npm run build` or `npm run lint` is red. The build needs **no secrets** (the Supabase client is constructed lazily
   at request time), so CI and fork PRs build cleanly without env vars.
 - Match the existing style; keep the diff traceable to the stated task — no
   drive-by refactors. The PR template's checklist is the post-coding gate.
@@ -168,38 +168,33 @@ Whether you push branches here or open PRs from a fork, the rules are the same:
 
 ## Engineering principles
 
-Ported, right-sized, from the eas-guardians playbook. The goal is safe long-term
-iteration by both humans and AI agents as this grows into a platform.
-
 1. **No business logic in components.** Components render and capture intent.
    Decisions (what a lead's status means, validation, dispatch rules) live in
    `src/lib/` functions and Server Actions. A conditional on a domain concept in
    a component belongs in `lib/`.
-2. **Data access goes through `src/lib/`.** As the platform grows, queries live
-   in `src/lib/` modules that return typed objects — components never touch a
-   Supabase client. (`src/lib/supabase.ts` is the first such module.)
+2. **New queries go into `src/lib/`** as functions that return typed objects.
+   Components don't touch a Supabase client. (`src/app/admin/page.tsx` still
+   queries directly.)
 3. **The service-role key is server-only.** Never import `src/lib/supabase.ts`
    from a Client Component. RLS stays on with no policies; writes go through the
    server.
 4. **Reuse the blocks; don't hand-roll.** Ratgeber pages compose
    `@/components/ratgeber`; new sections follow the design-system patterns. Don't
    duplicate chrome, JSON-LD, or styling.
-5. **Avoid premature abstraction.** Don't generalize until 3+ real cases share a
-   shape. Duplication is cheaper than the wrong abstraction.
-6. **Optimize for maintainability.** Explicit names, predictable flow, low
-   cognitive load, no clever indirection — a future contributor or AI agent
-   should understand a file without tribal knowledge.
 
 ## Environment
 
-Copy `.env.local.example` → `.env.local` and set `SUPABASE_URL` +
-`SUPABASE_SERVICE_ROLE_KEY`. Without them the form renders and validates but the
-Server Action returns a "Dienst nicht erreichbar" error instead of storing. Apply
-the migration in `supabase/migrations/` to the target project before expecting
-inserts to succeed.
+Copy `.env.local.example` → `.env.local`; it documents every variable. All are
+optional for building:
 
-## Content note
+- `SUPABASE_*`: without them leads aren't stored and `/admin` shows no data.
+- `ADMIN_*`: needed to log in to `/admin`.
+- `TELEGRAM_*`: without them no Telegram message is sent.
 
-Phone, email, address, stats, and the "since 2009 / 15+ years" figures are
-placeholders — replace before any real launch. Impressum/Datenschutz footer links
-are stubs (`#`); German sites legally require both.
+Apply a new migration in `supabase/migrations/` to the Supabase project **before**
+deploying code that needs it, otherwise leads fail to store.
+
+## Legal pages
+
+`/impressum` and `/datenschutz` are live. The Datenschutz page describes what the
+request form and the usage tracking store.
