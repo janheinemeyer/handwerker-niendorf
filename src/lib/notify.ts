@@ -12,9 +12,9 @@ import { SITE_URL } from "@/lib/site";
 
 const STORED_TEXT = `🔧 Neue Anfrage — Handwerk Niendorf\n${SITE_URL}/admin`;
 
-// The server log is then the only copy, and Vercel keeps it for a short time.
-const NOT_STORED_TEXT =
-  "⚠️ Neue Anfrage — Handwerk Niendorf\nSpeichern fehlgeschlagen! Die Daten stehen nur im Vercel-Log und verfallen dort bald. Bitte gleich sichern: nach „[lead] NICHT gespeichert“ suchen.";
+// The visitor was asked to try again or call. After a timeout the row can still
+// have been saved, hence /admin first. Vercel keeps logs only for a short time.
+const NOT_STORED_TEXT = `⚠️ Handwerk Niendorf: Eine Anfrage konnte wahrscheinlich nicht gespeichert werden.\nErst in ${SITE_URL}/admin nachsehen. Fehlt sie dort, gleich im Vercel-Log nach „[lead] NICHT gespeichert“ suchen, die Daten verfallen dort bald.`;
 
 /**
  * Best-effort Telegram push. Returns true if Telegram accepted the message.

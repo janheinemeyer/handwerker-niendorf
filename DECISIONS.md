@@ -806,5 +806,6 @@ Sanity checks against the page:
 
 **Consequences:**
 - Supabase is now the only durable copy. The chat no longer works as a backup.
-- Storing runs before the message instead of in parallel. If it fails, the full lead goes to the server log and the Telegram message is a warning to save it from there, because Vercel keeps logs only briefly.
-- Without Supabase configured, every lead takes that failure path.
+- Storing runs before the message instead of in parallel, with one retry. Both attempts use the same row id, so a first attempt that was saved but answered too late can't create a duplicate.
+- If both attempts fail, the visitor no longer sees "eingegangen" but is asked to try again or call; the form keeps the typed values. The full lead goes to the server log, which Vercel keeps only briefly, and Telegram gets a warning.
+- Without Supabase configured, every submission takes that failure path.
