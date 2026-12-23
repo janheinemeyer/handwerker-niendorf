@@ -798,3 +798,13 @@ Sanity checks against the page:
 **Rounding:** Line items round to 10 € (the new shared `round10`/`eur10` in `calculator-ui`). The shown Richtwert is their sum, so the breakdown always adds up. Only the range rounds to 100 €.
 
 **Minimum area of 5 m²:** Below ~5 m² the 100-€ range would collapse into "100 € – 100 €". The page already says tiny areas are often billed hourly or with a Mindestpauschale, so below 10 m² the result shows that hint instead of inventing a flat rate.
+
+## 2026-12-23: Telegram announces a lead without customer data
+**Decision:** The Telegram message only says that a request came in and links to `/admin`. `notifyTelegram` takes nothing but the storage result, so no form input can reach it.
+
+**Why:** Customer data stays in one place (Supabase), and Telegram is only needed as a signal.
+
+**Consequences:**
+- Supabase is now the only durable copy. The chat no longer works as a backup.
+- Storing runs before the message instead of in parallel. If it fails, the full lead goes to the server log and the Telegram message is a warning to save it from there, because Vercel keeps logs only briefly.
+- Without Supabase configured, every lead takes that failure path.
