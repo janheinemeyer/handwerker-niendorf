@@ -2,7 +2,25 @@
 
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase";
-import { notifyTelegram, type LeadRecord } from "@/lib/notify";
+import { notifyTelegram } from "@/lib/notify";
+
+type LeadRecord = {
+  name: string;
+  email: string;
+  phone: string | null;
+  plz: string;
+  ort: string | null;
+  zeitraum: string | null;
+  service: string | null;
+  source: string | null;
+  estimate: string | null;
+  details: unknown;
+  message: string | null;
+  /** Path the form was submitted on. */
+  page: string | null;
+  /** Previous page of our site in the same tab. */
+  referrer_page: string | null;
+};
 
 const sitePath = z
   .string()
@@ -175,30 +193,29 @@ export async function submitContact(
     referrer_page: referrer_page || null,
   };
 
-  // Deliver the lead to a durable destination: a Telegram push (notification +
-  // persistent chat history) and, if configured, Supabase. Both are best-effort
-  // and run in parallel; neither may fail the submission for the user.
-  const [telegram, stored] = await Promise.all([
-    notifyTelegram(record),
-    insertLead(record),
-  ]);
+  // Supabase holds the only durable copy. Telegram gets no customer data, only
+  // whether storing worked, so it runs second. Both are best-effort; neither may
+  // fail the submission for the user.
+  const stored = await insertLead(record);
+  if (!stored) {
+    // Last resort: the log is the only copy. Logging full PII is the lesser evil
+    // versus silently losing the lead. Logged before the Telegram call, which
+    // tells the reader to look for this line.
+    console.error(
+      "[lead] NICHT gespeichert — Fallback-Log:",
+      JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
+    );
+  }
 
-  if (telegram || stored) {
-    // Captured durably elsewhere — keep logs free of customer PII.
-    console.log("[lead] zugestellt", {
+  const telegram = await notifyTelegram(stored);
+  if (stored) {
+    // Stored in Supabase — keep logs free of customer PII.
+    console.log("[lead] gespeichert", {
       source: record.source,
       service: record.service,
       plz: record.plz,
       telegram,
-      stored,
     });
-  } else {
-    // Last resort: nothing accepted the lead, so the log is the only copy.
-    // Logging full PII is the lesser evil versus silently losing the lead.
-    console.error(
-      "[lead] NICHT zugestellt — Fallback-Log:",
-      JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
-    );
   }
 
   return {

@@ -50,10 +50,10 @@ prerenders the static pages, so a render-time error there fails the build.
     visually-hidden honeypot field (`company`). Calculators open it prefilled via
     `RequestButton`.
   - `src/app/actions.ts` — `"use server"`. Validates with **Zod v4** (note the v4
-    API: `z.email()`, and `{ error }` not `errorMap`), then sends the lead to
-    Telegram (`src/lib/notify.ts`) and stores it in Supabase, in parallel. The
-    visitor sees success even if both fail; the lead is then only in the server
-    log. Returns a `ContactState` with field errors and the typed values.
+    API: `z.email()`, and `{ error }` not `errorMap`), stores the lead in Supabase, then
+    announces it in Telegram (`src/lib/notify.ts`) **without any customer data**.
+    If storing fails, the visitor still sees success, the lead is only in the
+    server log, and the Telegram message says so. Returns a `ContactState` with field errors and the typed values.
   - `src/lib/supabase.ts` — server-only Supabase client built from the
     **service-role key**. Never import from a Client Component; the key must not
     reach the browser.

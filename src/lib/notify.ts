@@ -1,64 +1,26 @@
+import { SITE_URL } from "@/lib/site";
+
 /**
- * Server-only lead notifier.
+ * Server-only lead notifier: a Telegram message saying that a new lead came in.
  *
- * Stage 0 of the platform has no email/CRM infrastructure, so a new lead is
- * pushed to a Telegram chat: it's a single HTTPS call (no SDK, no SMTP), it
- * notifies instantly, and the chat history is a durable record — unlike Vercel
- * runtime logs, which expire after ~1h on Hobby.
+ * It carries no customer data. The lead itself is stored in Supabase and read in
+ * /admin. The function takes only the storage result, so form input can't end up
+ * in the message.
  *
  * Never import this from a Client Component — TELEGRAM_BOT_TOKEN is a secret.
  */
 
-export type LeadRecord = {
-  name: string;
-  email: string;
-  phone: string | null;
-  plz: string;
-  ort: string | null;
-  zeitraum: string | null;
-  service: string | null;
-  source: string | null;
-  estimate: string | null;
-  details: unknown;
-  message: string | null;
-  /** Path the form was submitted on. */
-  page: string | null;
-  /** Previous page of our site in the same tab. */
-  referrer_page: string | null;
-};
+const STORED_TEXT = `🔧 Neue Anfrage — Handwerk Niendorf\n${SITE_URL}/admin`;
 
-// Telegram caps a sendMessage at 4096 chars; message + details can exceed that.
-const MAX_TEXT = 4000;
-
-function formatLead(r: LeadRecord): string {
-  const text = [
-    "🔧 Neue Anfrage — Handwerk Niendorf",
-    "",
-    `Name: ${r.name}`,
-    `E-Mail: ${r.email}`,
-    r.phone && `Telefon: ${r.phone}`,
-    `Ort: ${[r.plz, r.ort].filter(Boolean).join(" ")}`,
-    r.service && `Leistung: ${r.service}`,
-    r.zeitraum && `Zeitraum: ${r.zeitraum}`,
-    r.estimate && `Schätzung: ${r.estimate}`,
-    r.source && `Quelle: ${r.source}`,
-    r.page && `Seite: ${r.page}`,
-    r.referrer_page && `Davor: ${r.referrer_page}`,
-    r.message && `\nNachricht:\n${r.message}`,
-    r.details && `\nKonfiguration:\n${JSON.stringify(r.details, null, 2)}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  return text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}…` : text;
-}
+// The server log is then the only copy, and Vercel keeps it for a short time.
+const NOT_STORED_TEXT =
+  "⚠️ Neue Anfrage — Handwerk Niendorf\nSpeichern fehlgeschlagen! Die Daten stehen nur im Vercel-Log und verfallen dort bald. Bitte gleich sichern: nach „[lead] NICHT gespeichert“ suchen.";
 
 /**
  * Best-effort Telegram push. Returns true if Telegram accepted the message.
- * Never throws — the caller decides what to do on false. Plain text (no
- * parse_mode) so arbitrary user input can't break formatting or inject markup.
+ * Never throws.
  */
-export async function notifyTelegram(record: LeadRecord): Promise<boolean> {
+export async function notifyTelegram(stored: boolean): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
@@ -73,7 +35,7 @@ export async function notifyTelegram(record: LeadRecord): Promise<boolean> {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: formatLead(record),
+          text: stored ? STORED_TEXT : NOT_STORED_TEXT,
           disable_web_page_preview: true,
         }),
         signal: controller.signal,
