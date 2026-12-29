@@ -1,8 +1,28 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase";
-import { notifyTelegram, type LeadRecord } from "@/lib/notify";
+import { notifyTelegram } from "@/lib/notify";
+import { BUSINESS } from "@/lib/site";
+
+type LeadRecord = {
+  name: string;
+  email: string;
+  phone: string | null;
+  plz: string;
+  ort: string | null;
+  zeitraum: string | null;
+  service: string | null;
+  source: string | null;
+  estimate: string | null;
+  details: unknown;
+  message: string | null;
+  /** Path the form was submitted on. */
+  page: string | null;
+  /** Previous page of our site in the same tab. */
+  referrer_page: string | null;
+};
 
 const sitePath = z
   .string()
@@ -80,18 +100,28 @@ function typedValues(formData: FormData): ContactState["values"] {
 }
 
 /**
- * Best-effort Supabase persistence. Returns true on a stored row. Never throws;
- * bounded with a 3s abort so a stalled DB can't keep the action pending.
+ * Stores the lead in Supabase, with one retry. Returns true on a stored row,
+ * never throws. Both attempts use the same id: if the first one was saved but
+ * its answer came too late, the retry hits the primary key instead of creating
+ * a second row.
  */
-async function insertLead(record: LeadRecord): Promise<boolean> {
+async function storeLead(record: LeadRecord): Promise<boolean> {
+  const row = { id: crypto.randomUUID(), ...record };
+  return (await insertLead(row)) || (await insertLead(row));
+}
+
+/** One attempt, bounded so a stalled DB can't keep the action pending. */
+async function insertLead(row: LeadRecord & { id: string }): Promise<boolean> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3000);
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
     const supabase = createAdminClient();
     const { error } = await supabase
       .from("contact_submissions")
-      .insert(record)
+      .insert(row)
       .abortSignal(controller.signal);
+    // unique_violation: the earlier attempt did store the row.
+    if (error?.code === "23505") return true;
     if (error) {
       console.error("[lead] Supabase insert failed:", error.message);
       return false;
@@ -175,31 +205,36 @@ export async function submitContact(
     referrer_page: referrer_page || null,
   };
 
-  // Deliver the lead to a durable destination: a Telegram push (notification +
-  // persistent chat history) and, if configured, Supabase. Both are best-effort
-  // and run in parallel; neither may fail the submission for the user.
-  const [telegram, stored] = await Promise.all([
-    notifyTelegram(record),
-    insertLead(record),
-  ]);
+  // Supabase holds the only durable copy, so a lead that isn't stored must not
+  // look like a success to the visitor. Telegram gets no customer data, only
+  // whether storing worked, and runs after the response so the visitor never
+  // waits for it.
+  const stored = await storeLead(record);
+  if (!stored) {
+    // In case the visitor doesn't try again, the log keeps the lead for a while.
+    // Logged before the Telegram call, which tells the reader to look for it.
+    console.error(
+      "[lead] NICHT gespeichert — Fallback-Log:",
+      JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
+    );
+    after(() => notifyTelegram(false));
+    return {
+      ok: false,
+      message: `Ihre Anfrage konnte gerade nicht gespeichert werden. Bitte versuchen Sie es erneut oder rufen Sie uns an: ${BUSINESS.phone}.`,
+      values: typedValues(formData),
+    };
+  }
 
-  if (telegram || stored) {
-    // Captured durably elsewhere — keep logs free of customer PII.
-    console.log("[lead] zugestellt", {
+  after(async () => {
+    const telegram = await notifyTelegram(true);
+    // Stored in Supabase — keep logs free of customer PII.
+    console.log("[lead] gespeichert", {
       source: record.source,
       service: record.service,
       plz: record.plz,
       telegram,
-      stored,
     });
-  } else {
-    // Last resort: nothing accepted the lead, so the log is the only copy.
-    // Logging full PII is the lesser evil versus silently losing the lead.
-    console.error(
-      "[lead] NICHT zugestellt — Fallback-Log:",
-      JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
-    );
-  }
+  });
 
   return {
     ok: true,
