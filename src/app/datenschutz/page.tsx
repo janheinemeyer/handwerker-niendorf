@@ -367,12 +367,24 @@ export default function DatenschutzPage() {
             der Bearbeitung von Anfragen (Art. 6 Abs. 1 lit. f DSGVO).
           </P>
           <P>
+            <strong>Weitergabe an Handwerksbetriebe.</strong> Wünschen Sie eine
+            Vermittlung, geben wir die dafür erforderlichen Angaben an einen oder
+            mehrere passende, rechtlich selbstständige Handwerksbetriebe weiter,
+            damit diese mit Ihnen Kontakt aufnehmen und Ihnen ein Angebot
+            unterbreiten können. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO
+            (Durchführung vorvertraglicher Maßnahmen). Die Betriebe verarbeiten
+            Ihre Daten als eigenständig Verantwortliche im Sinne der DSGVO.
+          </P>
+          <P>
             <strong>Empfang und Weiterleitung von E-Mails.</strong> E-Mails
             empfangen wir über die STRATO GmbH, Otto-Ostrowski-Straße 7, 10249
             Berlin. Mit STRATO besteht ein Vertrag über Auftragsverarbeitung. Von
             dort werden sie an unser Postfach bei Gmail weitergeleitet, einem
             Dienst der Google Ireland Limited, Gordon House, Barrow Street,
-            Dublin 4, Irland. Eine Kopie verbleibt bei STRATO. Dabei können Daten
+            Dublin 4, Irland. Eine Kopie verbleibt bei STRATO. Rechtsgrundlage
+            der Weiterleitung ist unser berechtigtes Interesse an einer
+            zuverlässigen und zügigen Bearbeitung von Anfragen (Art. 6 Abs. 1
+            lit. f DSGVO). Dabei können Daten
             auch an die Google LLC in den USA übermittelt werden. Google ist nach
             dem EU-U.S. Data Privacy Framework zertifiziert, für das ein
             Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO).
