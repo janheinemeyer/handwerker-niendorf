@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase";
 import { notifyTelegram } from "@/lib/notify";
@@ -206,7 +207,8 @@ export async function submitContact(
 
   // Supabase holds the only durable copy, so a lead that isn't stored must not
   // look like a success to the visitor. Telegram gets no customer data, only
-  // whether storing worked, and never affects the result.
+  // whether storing worked, and runs after the response so the visitor never
+  // waits for it.
   const stored = await storeLead(record);
   if (!stored) {
     // In case the visitor doesn't try again, the log keeps the lead for a while.
@@ -215,7 +217,7 @@ export async function submitContact(
       "[lead] NICHT gespeichert — Fallback-Log:",
       JSON.stringify({ receivedAt: new Date().toISOString(), ...record }),
     );
-    await notifyTelegram(false);
+    after(() => notifyTelegram(false));
     return {
       ok: false,
       message: `Ihre Anfrage konnte gerade nicht gespeichert werden. Bitte versuchen Sie es erneut oder rufen Sie uns an: ${BUSINESS.phone}.`,
@@ -223,13 +225,15 @@ export async function submitContact(
     };
   }
 
-  const telegram = await notifyTelegram(true);
-  // Stored in Supabase — keep logs free of customer PII.
-  console.log("[lead] gespeichert", {
-    source: record.source,
-    service: record.service,
-    plz: record.plz,
-    telegram,
+  after(async () => {
+    const telegram = await notifyTelegram(true);
+    // Stored in Supabase — keep logs free of customer PII.
+    console.log("[lead] gespeichert", {
+      source: record.source,
+      service: record.service,
+      plz: record.plz,
+      telegram,
+    });
   });
 
   return {
