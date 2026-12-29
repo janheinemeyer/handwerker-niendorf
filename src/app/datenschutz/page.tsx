@@ -38,7 +38,7 @@ export default function DatenschutzPage() {
           <h1 className="mt-4 font-display text-[clamp(2.2rem,6vw,3.4rem)] font-extrabold uppercase leading-[0.95]">
             Datenschutz&shy;erklärung
           </h1>
-          <p className="mt-5 text-sm text-ink-soft">Stand: November 2026</p>
+          <p className="mt-5 text-sm text-ink-soft">Stand: Dezember 2026</p>
 
           <H2>1. Datenschutz auf einen Blick</H2>
 
@@ -355,6 +355,44 @@ export default function DatenschutzPage() {
             geschlossen. Soweit Daten an den Anbieter in einem Drittland (USA)
             verarbeitet werden, wird die Übermittlung auf Standardvertragsklauseln
             gestützt.
+          </P>
+
+          <H3>Anfrage per E-Mail oder Telefon</H3>
+          <P>
+            Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir
+            Ihre Angaben (z. B. Name, Kontaktdaten und Inhalt der Anfrage), um
+            Ihr Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b
+            DSGVO, sofern Ihre Anfrage mit einem Vertrag oder vorvertraglichen
+            Maßnahmen zusammenhängt, im Übrigen unser berechtigtes Interesse an
+            der Bearbeitung von Anfragen (Art. 6 Abs. 1 lit. f DSGVO).
+          </P>
+          <P>
+            <strong>Weitergabe an Handwerksbetriebe.</strong> Wünschen Sie eine
+            Vermittlung, geben wir die dafür erforderlichen Angaben an einen oder
+            mehrere passende, rechtlich selbstständige Handwerksbetriebe weiter,
+            damit diese mit Ihnen Kontakt aufnehmen und Ihnen ein Angebot
+            unterbreiten können. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO
+            (Durchführung vorvertraglicher Maßnahmen). Die Betriebe verarbeiten
+            Ihre Daten als eigenständig Verantwortliche im Sinne der DSGVO.
+          </P>
+          <P>
+            <strong>Empfang und Weiterleitung von E-Mails.</strong> E-Mails
+            empfangen wir über die STRATO GmbH, Otto-Ostrowski-Straße 7, 10249
+            Berlin. Mit STRATO besteht ein Vertrag über Auftragsverarbeitung. Von
+            dort werden sie an unser Postfach bei Gmail weitergeleitet, einem
+            Dienst der Google Ireland Limited, Gordon House, Barrow Street,
+            Dublin 4, Irland. Eine Kopie verbleibt bei STRATO. Rechtsgrundlage
+            der Weiterleitung ist unser berechtigtes Interesse an einer
+            zuverlässigen und zügigen Bearbeitung von Anfragen (Art. 6 Abs. 1
+            lit. f DSGVO). Dabei können Daten
+            auch an die Google LLC in den USA übermittelt werden. Google ist nach
+            dem EU-U.S. Data Privacy Framework zertifiziert, für das ein
+            Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO).
+          </P>
+          <P>
+            Wir löschen Ihre Angaben, sobald sie für die Bearbeitung nicht mehr
+            erforderlich sind und keine gesetzlichen Aufbewahrungsfristen
+            entgegenstehen.
           </P>
 
           <H3>Anonyme Nutzungsstatistik der Kostenrechner</H3>
