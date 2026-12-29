@@ -799,7 +799,7 @@ Sanity checks against the page:
 
 **Minimum area of 5 m²:** Below ~5 m² the 100-€ range would collapse into "100 € – 100 €". The page already says tiny areas are often billed hourly or with a Mindestpauschale, so below 10 m² the result shows that hint instead of inventing a flat rate.
 
-## 2026-12-23: Telegram announces a lead without customer data
+## 2026-12-29: Telegram announces a lead without customer data
 **Decision:** The Telegram message only says that a request came in and links to `/admin`. `notifyTelegram` takes nothing but the storage result, so no form input can reach it.
 
 **Why:** Customer data stays in one place (Supabase), and Telegram is only needed as a signal.
